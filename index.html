@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>작업 전시</title>
+<link rel="stylesheet" href="_system/style.css">
+<script src="config.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1 class="top-title" id="exhibit-title" hidden></h1>
+    <nav class="filters" id="filters" hidden></nav>
+  </header>
+
+  <main class="grid" id="grid"></main>
+  <p class="empty" id="empty" hidden></p>
+
+  <div class="viewer" id="viewer" hidden>
+    <div class="viewer-bar">
+      <button type="button" class="viewer-btn" id="prev">이전</button>
+      <div class="viewer-info">
+        <span class="viewer-author" id="v-author"></span>
+        <span class="viewer-title" id="v-title"></span>
+        <span class="viewer-type" id="v-type"></span>
+      </div>
+      <button type="button" class="viewer-btn" id="next">다음</button>
+      <button type="button" class="viewer-btn" id="close">닫기</button>
+    </div>
+    <div class="viewer-body" id="viewer-body"></div>
+  </div>
+
+  <script src="_system/app.js"></script>
+</body>
+</html>

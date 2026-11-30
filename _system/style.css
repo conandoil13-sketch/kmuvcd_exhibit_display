@@ -1,0 +1,112 @@
+/* 레이아웃만. 전시 BI가 정해지면 아래 변수와 폰트만 바꾸면 된다. */
+:root {
+  --bg: #fff;
+  --fg: #000;
+  --line: #000;
+  --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --col: 300px;          /* config.js columnWidth 로 덮어씀 */
+  --thumb-max: 520px;    /* config.js thumbMaxHeight 로 덮어씀 */
+  --pad: 24px;
+  --thumb-border: 1px solid var(--line); /* 흰 바탕 작업도 경계가 보이게 */
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: var(--font); }
+body { padding: var(--pad); -webkit-user-select: none; user-select: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+[hidden] { display: none !important; }
+
+/* 상단 */
+.top-title { margin: 0 0 var(--pad); font-size: 28px; font-weight: 700; }
+.filters { margin: 0 0 var(--pad); }
+.filter { display: inline-block; margin: 0 16px 8px 0; font-size: 16px; }
+.filter.is-active { text-decoration: underline; text-underline-offset: 4px; }
+
+/* 목록: 세로/가로 판형이 섞여도 비율대로 쌓이는 칸 배치 */
+.grid {
+  -webkit-column-width: var(--col);
+  column-width: var(--col);
+  -webkit-column-gap: var(--pad);
+  column-gap: var(--pad);
+}
+.card {
+  display: block; width: 100%;
+  margin: 0 0 calc(var(--pad) * 1.5);
+  -webkit-column-break-inside: avoid; break-inside: avoid; page-break-inside: avoid;
+}
+.card-thumb { display: block; text-align: center; }
+.card-thumb img, .card-thumb video {
+  /* 칸 너비와 최대 높이 안에서 원래 비율대로 줄어듦 → 테두리가 이미지에 딱 붙음 */
+  display: block; width: auto; height: auto;
+  max-width: 100%;
+  max-height: var(--thumb-max);
+  margin: 0 auto;
+  border: var(--thumb-border);
+}
+.card-placeholder {
+  position: relative; width: 100%; padding-top: 70%;
+  border: 1px solid var(--line);
+}
+.card-placeholder span {
+  position: absolute; left: 0; right: 0; top: 50%;
+  -webkit-transform: translateY(-50%); transform: translateY(-50%);
+  text-align: center; font-size: 14px; padding: 0 12px;
+}
+.card-meta { display: block; margin-top: 8px; font-size: 14px; line-height: 1.4; }
+.card-author { font-weight: 700; margin-right: 6px; }
+.card-type { display: block; font-size: 12px; }
+
+.empty { font-size: 18px; line-height: 1.6; }
+
+/* 상세 보기 */
+.viewer {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+  z-index: 10; background: var(--bg);
+  display: -webkit-flex; display: flex;
+  -webkit-flex-direction: column; flex-direction: column;
+}
+.viewer-bar {
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  padding: 16px var(--pad); border-bottom: 1px solid var(--line);
+  -webkit-flex: 0 0 auto; flex: 0 0 auto;
+}
+.viewer-info { -webkit-flex: 1 1 auto; flex: 1 1 auto; text-align: center; font-size: 16px; }
+.viewer-author { font-weight: 700; margin-right: 8px; }
+.viewer-type { margin-left: 8px; font-size: 13px; }
+.viewer-btn { font-size: 16px; padding: 8px 12px; }
+.viewer-btn + .viewer-btn { margin-left: 8px; }
+
+.viewer-body {
+  position: relative;
+  -webkit-flex: 1 1 auto; flex: 1 1 auto;
+  min-height: 0; overflow: hidden;
+}
+.viewer-media {
+  position: absolute; top: var(--pad); right: var(--pad); bottom: var(--pad); left: var(--pad);
+  width: calc(100% - var(--pad) * 2); height: calc(100% - var(--pad) * 2);
+  object-fit: contain;
+}
+.viewer-frame {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;
+}
+
+/* 링크: 화면 안에 띄울 수 있으면 왼쪽에 페이지, 오른쪽에 QR */
+.link-split .viewer-frame { width: calc(100% - 280px); }
+.link-side {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 280px;
+  border-left: 1px solid var(--line);
+  padding: var(--pad); text-align: center; font-size: 13px; word-break: break-all;
+}
+.link-side img { width: 200px; height: 200px; image-rendering: pixelated; display: block; margin: 0 auto 12px; }
+
+/* 링크: 화면 안에 띄울 수 없으면(github.com 등) 캡처 + 큰 QR */
+.link-only {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center;
+  padding: var(--pad);
+}
+.link-only-shot { max-width: 55%; max-height: 100%; object-fit: contain; margin-right: 48px; }
+.link-only-qr { text-align: center; font-size: 15px; max-width: 320px; word-break: break-all; }
+.link-only-qr img { width: 280px; height: 280px; image-rendering: pixelated; display: block; margin: 0 auto 16px; }
