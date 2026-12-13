@@ -4,8 +4,17 @@
 
   var defaults = {
     title: '', idleSeconds: 90, idleSecondsWhileViewing: 180,
-    refreshSeconds: 5, columnWidth: 300, thumbMaxHeight: 520
+    refreshSeconds: 5, columnWidth: 300, thumbMaxHeight: 520, theme: 1
   };
+  // 1 = 영수증 웹(typing)의 쿨화이트 종이, 2~5 = 방명록(guestbook theme.js)과 같은 BI 색 짝
+  var THEMES = [
+    // line = 썸네일 가장자리 선. 밝은 바탕에서 흰 작업(PDF·웹)의 경계가 보이게(영수증 웹의 날실 색)
+    { paper: '#f2f4f7', ink: '#253a80', mute: '#5b74ad', tc: '#9eb8e0', line: 'rgba(66,105,178,.3)' }, // 1 쿨화이트 바탕 + 남색 글자
+    { paper: '#bfc7e5', ink: '#111111', mute: '#4269b2', tc: '#263a80', line: 'transparent' },          // 2 연보라 바탕 + 남색
+    { paper: '#a6d9e0', ink: '#111111', mute: '#3e7f8a', tc: '#096c7b', line: 'transparent' },          // 3 연청록 바탕 + 진청록
+    { paper: '#263a80', ink: '#ffffff', mute: '#9eb8e0', tc: '#bfc7e5', line: 'transparent' },          // 4 남색 바탕 + 연보라
+    { paper: '#096c7b', ink: '#ffffff', mute: '#71c7d5', tc: '#a6d9e0', line: 'transparent' }           // 5 진청록 바탕 + 연청록
+  ];
   var cfg = {};
   var userCfg = window.EXHIBIT_CONFIG || {};
   Object.keys(defaults).forEach(function (k) {
@@ -33,6 +42,8 @@
     lastActive: Date.now()
   };
 
+  var theme = THEMES[(parseInt(cfg.theme, 10) || 1) - 1] || THEMES[0];
+  Object.keys(theme).forEach(function (k) { document.documentElement.style.setProperty('--' + k, theme[k]); });
   document.documentElement.style.setProperty('--col', cfg.columnWidth + 'px');
   document.documentElement.style.setProperty('--thumb-max', cfg.thumbMaxHeight + 'px');
   if (cfg.title) { el.title.textContent = cfg.title; el.title.hidden = false; document.title = cfg.title; }
@@ -134,7 +145,7 @@
     if (!cats.length) { el.filters.hidden = true; return; }
     el.filters.hidden = false;
     [''].concat(cats).forEach(function (c) {
-      var b = make('button', 'filter' + (c === state.filter ? ' is-active' : ''), c || '전체');
+      var b = make('button', c === state.filter ? 'on' : '', c || '전체');
       b.type = 'button';
       b.addEventListener('click', function () { state.filter = c; render(); window.scrollTo(0, 0); });
       el.filters.appendChild(b);
@@ -237,6 +248,13 @@
     if (p && p.catch) p.catch(function () { v.muted = true; v.play(); });
   }
 
+  function qrBox(src) {
+    var box = make('div', 'qr');
+    var img = make('img'); img.src = src; img.alt = 'QR';
+    box.appendChild(img);
+    return box;
+  }
+
   function linkContent(w) {
     var frag = document.createDocumentFragment();
     var url = w.url || '';
@@ -245,7 +263,7 @@
       el.body.className = 'viewer-body link-split';
       var f = make('iframe', 'viewer-frame'); f.src = url;
       var side = make('div', 'link-side');
-      if (w.qr) { var q1 = make('img'); q1.src = w.qr; q1.alt = 'QR'; side.appendChild(q1); }
+      if (w.qr) side.appendChild(qrBox(w.qr));
       side.appendChild(make('div', '', '휴대폰으로 QR을 찍으면 직접 열어볼 수 있습니다.'));
       side.appendChild(make('div', '', shortUrl));
       frag.appendChild(f); frag.appendChild(side);
@@ -254,7 +272,7 @@
     var wrap = make('div', 'link-only');
     if (w.thumb) { var shot = make('img', 'link-only-shot'); shot.src = w.thumb; shot.alt = ''; wrap.appendChild(shot); }
     var box = make('div', 'link-only-qr');
-    if (w.qr) { var q2 = make('img'); q2.src = w.qr; q2.alt = 'QR'; box.appendChild(q2); }
+    if (w.qr) box.appendChild(qrBox(w.qr));
     box.appendChild(make('div', '', '이 작업은 휴대폰으로 QR을 찍어 확인해 주세요.'));
     box.appendChild(make('div', '', shortUrl));
     wrap.appendChild(box);

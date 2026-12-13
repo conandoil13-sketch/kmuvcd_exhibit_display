@@ -9,8 +9,8 @@
 </head>
 <body>
   <header class="top">
+    <nav class="filters menu" id="filters" hidden></nav>
     <h1 class="top-title" id="exhibit-title" hidden></h1>
-    <nav class="filters" id="filters" hidden></nav>
   </header>
 
   <main class="grid" id="grid"></main>
@@ -18,14 +18,13 @@
 
   <div class="viewer" id="viewer" hidden>
     <div class="viewer-bar">
-      <button type="button" class="viewer-btn" id="prev">이전</button>
+      <nav class="menu"><button type="button" id="prev">이전</button><button type="button" id="next">다음</button></nav>
       <div class="viewer-info">
         <span class="viewer-author" id="v-author"></span>
         <span class="viewer-title" id="v-title"></span>
         <span class="viewer-type" id="v-type"></span>
       </div>
-      <button type="button" class="viewer-btn" id="next">다음</button>
-      <button type="button" class="viewer-btn" id="close">닫기</button>
+      <nav class="menu"><button type="button" id="close">닫기</button></nav>
     </div>
     <div class="viewer-body" id="viewer-body"></div>
   </div>

@@ -1,103 +1,143 @@
-/* 레이아웃만. 전시 BI가 정해지면 아래 변수와 폰트만 바꾸면 된다. */
+/* 작업 전시 화면 — 방명록·영수증 웹과 같은 문법(디피용이라 움직임 효과는 뺌)
+   글: Monoplex KR 하나. 색: 방명록과 같은 BI 색 짝(config.js 의 theme 번호로 고름, app.js 가 입힘).
+   메뉴: [ 대괄호 ], 고른 것은 아래 끝에 글자색 한 올. 여백은 --m 모듈. */
+
+@font-face {
+  font-family: "Monoplex KR";
+  src: url("fonts/MonoplexKR-Regular.ttf") format("truetype");
+  font-display: block;
+}
+
 :root {
-  --bg: #fff;
-  --fg: #000;
-  --line: #000;
-  --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
-  --col: 300px;          /* config.js columnWidth 로 덮어씀 */
-  --thumb-max: 520px;    /* config.js thumbMaxHeight 로 덮어씀 */
-  --pad: 24px;
-  --thumb-border: 1px solid var(--line); /* 흰 바탕 작업도 경계가 보이게 */
+  --fs: 15px;      /* 기본 글자 */
+  --m: 27px;       /* 바깥 여백(모듈) */
+  --col: 300px;    /* 목록 한 칸 너비. config.js columnWidth 로 덮어씀 */
+  --thumb-max: 520px; /* 썸네일 최대 높이. config.js thumbMaxHeight 로 덮어씀 */
+  /* 색 짝 1(기본) = 영수증 웹의 쿨화이트 종이 + 남색 글자 */
+  --paper: #f2f4f7;
+  --ink: #253a80;
+  --mute: #5b74ad;
+  --tc: #9eb8e0;
+  --line: rgba(66, 105, 178, .3); /* 썸네일 가장자리(밝은 바탕에서만, app.js 가 짝마다 정함) */
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: var(--font); }
-body { padding: var(--pad); -webkit-user-select: none; user-select: none; }
+html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+body {
+  font-family: "Monoplex KR", monospace; font-size: var(--fs); line-height: 1.45;
+  padding: var(--m);
+  -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+}
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
 [hidden] { display: none !important; }
 
-/* 상단 */
-.top-title { margin: 0 0 var(--pad); font-size: 28px; font-weight: 700; }
-.filters { margin: 0 0 var(--pad); }
-.filter { display: inline-block; margin: 0 16px 8px 0; font-size: 16px; }
-.filter.is-active { text-decoration: underline; text-underline-offset: 4px; }
+/* ---------- 메뉴: [ 전체 ]  [ 포스터 ] ---------- */
+.menu button { letter-spacing: .04em; padding: .15em .2em; margin-right: 1.6em; }
+.menu button:last-child { margin-right: 0; }
+.menu button::before, .menu button::after { display: inline-block; color: var(--mute); }
+.menu button::before { content: "["; margin-right: .9em; }
+.menu button::after { content: "]"; margin-left: .9em; }
+.menu button.on {
+  cursor: default;
+  background-image: linear-gradient(var(--ink), var(--ink));
+  background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat;
+}
 
-/* 목록: 세로/가로 판형이 섞여도 비율대로 쌓이는 칸 배치 */
+/* ---------- 위: 왼쪽 분류 메뉴, 오른쪽 전시 제목 ---------- */
+.top {
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: baseline; align-items: baseline;
+  min-height: 1.6em; margin-bottom: var(--m);
+}
+.filters { -webkit-flex: 1 1 auto; flex: 1 1 auto; }
+.top-title { margin: 0 0 0 auto; font-size: var(--fs); font-weight: normal; white-space: nowrap; }
+
+/* ---------- 목록: 판형이 섞여도 비율대로 쌓임 ---------- */
 .grid {
-  -webkit-column-width: var(--col);
-  column-width: var(--col);
-  -webkit-column-gap: var(--pad);
-  column-gap: var(--pad);
+  -webkit-column-width: var(--col); column-width: var(--col);
+  -webkit-column-gap: var(--m); column-gap: var(--m);
 }
 .card {
   display: block; width: 100%;
-  margin: 0 0 calc(var(--pad) * 1.5);
+  margin: 0 0 calc(var(--m) * 1.5);
   -webkit-column-break-inside: avoid; break-inside: avoid; page-break-inside: avoid;
 }
-.card-thumb { display: block; text-align: center; }
+.card-thumb { display: block; }
 .card-thumb img, .card-thumb video {
-  /* 칸 너비와 최대 높이 안에서 원래 비율대로 줄어듦 → 테두리가 이미지에 딱 붙음 */
+  /* 칸 너비와 최대 높이 안에서 원래 비율대로 */
   display: block; width: auto; height: auto;
-  max-width: 100%;
-  max-height: var(--thumb-max);
-  margin: 0 auto;
-  border: var(--thumb-border);
+  max-width: 100%; max-height: var(--thumb-max);
+  border: 1px solid var(--line);
 }
 .card-placeholder {
   position: relative; width: 100%; padding-top: 70%;
-  border: 1px solid var(--line);
+  border: 1px solid var(--mute);
 }
 .card-placeholder span {
   position: absolute; left: 0; right: 0; top: 50%;
   -webkit-transform: translateY(-50%); transform: translateY(-50%);
-  text-align: center; font-size: 14px; padding: 0 12px;
+  text-align: center; padding: 0 1em; color: var(--mute); word-break: break-all;
 }
-.card-meta { display: block; margin-top: 8px; font-size: 14px; line-height: 1.4; }
-.card-author { font-weight: 700; margin-right: 6px; }
-.card-type { display: block; font-size: 12px; }
+/* 아래: 이름 · 작품명 · 형식 (방명록 ROW 의 이름 | 글 | 시각 열처럼) */
+.card-meta { display: -webkit-flex; display: flex; margin-top: .6em; }
+.card-author { -webkit-flex: 0 0 auto; flex: 0 0 auto; margin-right: 1.2em; white-space: nowrap; }
+.card-title { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; word-break: keep-all; }
+.card-type { -webkit-flex: 0 0 auto; flex: 0 0 auto; margin-left: 1.2em; color: var(--mute); white-space: nowrap; }
 
-.empty { font-size: 18px; line-height: 1.6; }
+.empty { color: var(--mute); }
 
-/* 상세 보기 */
+/* ---------- 상세 보기 ---------- */
 .viewer {
-  position: fixed; top: 0; right: 0; bottom: 0; left: 0;
-  z-index: 10; background: var(--bg);
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10;
+  background: var(--paper);
   display: -webkit-flex; display: flex;
   -webkit-flex-direction: column; flex-direction: column;
 }
 .viewer-bar {
-  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
-  padding: 16px var(--pad); border-bottom: 1px solid var(--line);
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: baseline; align-items: baseline;
+  padding: var(--m) 0 calc(var(--m) * .6);
+  margin: 0 var(--m);
+  border-bottom: 1px solid var(--ink);
   -webkit-flex: 0 0 auto; flex: 0 0 auto;
 }
-.viewer-info { -webkit-flex: 1 1 auto; flex: 1 1 auto; text-align: center; font-size: 16px; }
-.viewer-author { font-weight: 700; margin-right: 8px; }
-.viewer-type { margin-left: 8px; font-size: 13px; }
-.viewer-btn { font-size: 16px; padding: 8px 12px; }
-.viewer-btn + .viewer-btn { margin-left: 8px; }
+.viewer-info {
+  display: -webkit-flex; display: flex;
+  -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0;
+  margin: 0 2em;
+}
+.viewer-author { margin-right: 1.2em; white-space: nowrap; }
+.viewer-title { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viewer-type { margin-left: 1.2em; color: var(--mute); white-space: nowrap; }
 
 .viewer-body {
   position: relative;
   -webkit-flex: 1 1 auto; flex: 1 1 auto;
   min-height: 0; overflow: hidden;
+  margin: var(--m);
 }
 .viewer-media {
-  position: absolute; top: var(--pad); right: var(--pad); bottom: var(--pad); left: var(--pad);
-  width: calc(100% - var(--pad) * 2); height: calc(100% - var(--pad) * 2);
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%;
   object-fit: contain;
 }
 .viewer-frame {
-  position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  border: 0; background: #fff; /* 웹 작업·PDF 는 흰 바탕을 기대하고 만들어짐 */
 }
 
-/* 링크: 화면 안에 띄울 수 있으면 왼쪽에 페이지, 오른쪽에 QR */
-.link-split .viewer-frame { width: calc(100% - 280px); }
+/* QR: 어느 색 짝에서도 읽히게 흰 바탕 위에 */
+.qr { display: block; background: #fff; padding: 12px; margin: 0 auto 1em; }
+.qr img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+
+/* 링크: 화면 안에 띄울 수 있으면 왼쪽 페이지, 오른쪽 QR */
+.link-split .viewer-frame { width: calc(100% - 260px - var(--m)); }
 .link-side {
-  position: absolute; top: 0; right: 0; bottom: 0; width: 280px;
-  border-left: 1px solid var(--line);
-  padding: var(--pad); text-align: center; font-size: 13px; word-break: break-all;
+  position: absolute; top: 0; right: 0; bottom: 0; width: 260px;
+  text-align: center; color: var(--mute); word-break: break-all;
 }
-.link-side img { width: 200px; height: 200px; image-rendering: pixelated; display: block; margin: 0 auto 12px; }
+.link-side .qr { width: 200px; }
+.link-side div + div { margin-top: .6em; }
 
 /* 링크: 화면 안에 띄울 수 없으면(github.com 등) 캡처 + 큰 QR */
 .link-only {
@@ -105,8 +145,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
   -webkit-justify-content: center; justify-content: center;
-  padding: var(--pad);
 }
-.link-only-shot { max-width: 55%; max-height: 100%; object-fit: contain; margin-right: 48px; }
-.link-only-qr { text-align: center; font-size: 15px; max-width: 320px; word-break: break-all; }
-.link-only-qr img { width: 280px; height: 280px; image-rendering: pixelated; display: block; margin: 0 auto 16px; }
+.link-only-shot { max-width: 55%; max-height: 100%; object-fit: contain; margin-right: calc(var(--m) * 2); }
+.link-only-qr { text-align: center; max-width: 300px; color: var(--mute); word-break: break-all; }
+.link-only-qr .qr { width: 260px; }
+.link-only-qr div + div { margin-top: .6em; }
