@@ -46,11 +46,19 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- 위: 왼쪽 분류 메뉴, 오른쪽 전시 제목 ---------- */
 .top {
   display: -webkit-flex; display: flex;
-  -webkit-align-items: baseline; align-items: baseline;
+  -webkit-align-items: center; align-items: center;
   min-height: 1.6em; margin-bottom: var(--m);
 }
 .filters { -webkit-flex: 1 1 auto; flex: 1 1 auto; }
-.top-title { margin: 0 0 0 auto; font-size: var(--fs); font-weight: normal; white-space: nowrap; }
+/* 오른쪽 위: 전시 타이틀 레터링 + (있으면) config 제목. 방명록의 로고 + 과제전 자리 */
+.brand {
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  margin-left: auto; padding-left: 1.6em;
+  color: var(--ink);
+}
+.brand-mark { display: block; height: 24px; width: calc(24px * 182.93303 / 25.69017); }
+.top-title { margin: 0 0 0 .9em; font-size: var(--fs); font-weight: normal; white-space: nowrap; }
 
 /* ---------- 목록: 판형이 섞여도 비율대로 쌓임 ---------- */
 .grid {
